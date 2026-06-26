@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riset PINOV Untan 2026 - Prediksi Banjir GeoAI DAS Sambas</title>
+<meta name="description" content="Dashboard riset prediksi genangan banjir berbasis GeoAI untuk DAS Sambas, Kalimantan Barat - PINOV Universitas Tanjungpura 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --bg-page:#0b1220;
+    --bg-card:#121b2e;
+    --bg-card-2:#0f1729;
+    --border:#22304a;
+    --text-primary:#eef2f7;
+    --text-secondary:#9fb0c7;
+    --text-tertiary:#6b7d99;
+    --accent-teal:#1d9e75;
+    --accent-teal-light:#5dcaa5;
+    --accent-blue:#378add;
+    --accent-amber:#f0997b;
+    --accent-amber-light:#f5c4b3;
+    --accent-red:#d85a30;
+    --accent-purple:#7f77dd;
+    --radius-md:8px;
+    --radius-lg:14px;
+    --maxw:1100px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background:var(--bg-page);
+    color:var(--text-primary);
+    line-height:1.6;
+    padding:0 0 4rem;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 1.25rem;}
+
+  header.top{
+    border-bottom:1px solid var(--border);
+    padding:2.5rem 0 2rem;
+    margin-bottom:2rem;
+  }
+  .eyebrow{
+    font-size:13px;
+    color:var(--accent-teal-light);
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+    font-weight:600;
+  }
+  h1{font-size:28px; font-weight:700; margin-bottom:10px; letter-spacing:-0.01em;}
+  .subtitle{font-size:15px; color:var(--text-secondary); max-width:640px;}
+
+  .metrics-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap:12px;
+    margin-bottom:2.5rem;
+  }
+  .metric-card{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:1rem 1.1rem;
+  }
+  .metric-card.warning{
+    background:rgba(216,90,48,0.12);
+    border-color:rgba(216,90,48,0.35);
+  }
+  .metric-label{font-size:12.5px; color:var(--text-secondary); margin-bottom:6px;}
+  .metric-card.warning .metric-label{color:#f0a98a;}
+  .metric-value{font-size:24px; font-weight:700;}
+  .metric-card.warning .metric-value{color:var(--accent-amber);}
+  .metric-unit{font-size:13px; font-weight:500;}
+
+  section{margin-bottom:2.75rem;}
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:1rem;
+  }
+  h2{font-size:18px; font-weight:600;}
+  .section-note{font-size:12.5px; color:var(--text-tertiary);}
+
+  .card{
+    background:var(--bg-card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:1.25rem;
+  }
+
+  /* Map / scenario section */
+  .rp-controls{margin-bottom:1rem;}
+  .rp-label-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:10px; font-size:13px; color:var(--text-secondary);
+  }
+  #rpValue{font-weight:600; color:var(--text-primary);}
+  input[type=range]{
+    width:100%;
+    accent-color:var(--accent-teal);
+    height:4px;
+    cursor:pointer;
+  }
+  .rp-ticks{
+    display:flex; justify-content:space-between;
+    font-size:11.5px; color:var(--text-tertiary);
+    margin-top:6px;
+  }
+  .map-frame{
+    position:relative; width:100%; aspect-ratio:16/10;
+    border-radius:var(--radius-lg); overflow:hidden;
+    border:1px solid var(--border); background:var(--bg-card-2);
+  }
+  .map-frame svg{width:100%; height:100%; display:block;}
+  .legend-row{
+    display:flex; gap:18px; margin-top:12px; font-size:12.5px;
+    color:var(--text-secondary); flex-wrap:wrap;
+  }
+  .legend-dot{
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .legend-dot .sw{width:10px; height:10px; border-radius:2px; display:inline-block;}
+
+  /* charts grid */
+  .chart-box{position:relative; width:100%; height:280px;}
+  .chart-box.sm{height:220px;}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  .legend-custom{
+    display:flex; flex-wrap:wrap; gap:16px; margin-bottom:10px;
+    font-size:12.5px; color:var(--text-secondary);
+  }
+  .legend-custom .sw{width:10px; height:2px; display:inline-block; vertical-align:middle; margin-right:5px;}
+  .legend-custom .sw.dash{
+    border-top:2px dashed currentColor; background:transparent; height:0;
+  }
+
+  .donut-wrap{display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center;}
+  .donut-legend{display:flex; flex-direction:column; gap:10px; font-size:13.5px;}
+  .donut-legend .item{display:flex; align-items:center; gap:8px;}
+  .donut-legend .sw{width:11px; height:11px; border-radius:2px; flex-shrink:0;}
+
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:var(--text-tertiary);
+    margin-top:3rem;
+    padding-top:1.5rem;
+    border-top:1px solid var(--border);
+  }
+
+  @media (max-width:680px){
+    .two-col, .donut-wrap{grid-template-columns:1fr;}
+    h1{font-size:23px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Riset PINOV Untan Tahun 2026</div>
+    <h1>Prediksi genangan banjir GeoAI &mdash; DAS Sambas</h1>
+    <p class="subtitle">Framework prediksi banjir lintas batas berbasis data geospasial open-source (FABDEM, CHIRPS/ERA5, ESA WorldCover, HydroSHEDS), tanpa infrastruktur sensor fisik.</p>
+  </header>
+
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-label">Luas DAS</div>
+      <div class="metric-value">7.400 <span class="metric-unit">km&sup2;</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Panjang sungai utama</div>
+      <div class="metric-value">250 <span class="metric-unit">km</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Tangkapan hujan lintas batas</div>
+      <div class="metric-value">&gt;30<span class="metric-unit">%</span></div>
+    </div>
+    <div class="metric-card warning">
+      <div class="metric-label">Status saat ini</div>
+      <div class="metric-value">Waspada</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="section-head">
+      <h2>Skenario genangan menurut periode ulang</h2>
+    </div>
+    <div class="card">
+      <div class="rp-controls">
+        <div class="rp-label-row">
+          <span>Periode ulang</span>
+          <span id="rpValue">10 tahun</span>
+        </div>
+        <input type="range" min="0" max="3" value="2" step="1" id="rpSlider">
+        <div class="rp-ticks">
+          <span>2 tahun</span><span>5 tahun</span><span>10 tahun</span><span>25 tahun</span>
+        </div>
+      </div>
+      <div class="map-frame">
+        <svg viewBox="0 0 800 500" role="img" aria-label="Peta ilustratif DAS Sambas menunjukkan zona genangan yang meluas seiring periode ulang">
+          <rect x="0" y="0" width="800" height="500" fill="#0f1729"></rect>
+          <path d="M 60 60 L 740 60 L 760 440 L 40 440 Z" fill="none" stroke="#22304a" stroke-width="1.5" stroke-dasharray="4 3"></path>
+          <text x="100" y="85" font-size="12" fill="#6b7d99">Sarawak, Malaysia</text>
+          <line x1="60" y1="100" x2="740" y2="100" stroke="#22304a" stroke-width="1" stroke-dasharray="6 4"></line>
+          <text x="660" y="120" font-size="12" fill="#6b7d99">Indonesia</text>
+          <path d="M 400 105 C 380 170, 430 220, 400 280 C 370 330, 410 370, 390 430" fill="none" stroke="#378add" stroke-width="4" stroke-linecap="round"></path>
+          <g id="floodZones"></g>
+          <g>
+            <circle cx="430" cy="330" r="6" fill="#9fb0c7"></circle>
+            <text x="442" y="334" font-size="12" fill="#9fb0c7">Kab. Sambas</text>
+          </g>
+        </svg>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot"><span class="sw" style="background:#f0997b"></span>Risiko tinggi</span>
+        <span class="legend-dot"><span class="sw" style="background:#f5c4b3"></span>Risiko sedang</span>
+        <span class="legend-dot"><span class="sw" style="background:#378add"></span>Sungai utama</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Kontribusi fitur terhadap prediksi (SHAP)</h2></div>
+    <div class="card">
+      <div class="chart-box">
+        <canvas id="shapChart" role="img" aria-label="Grafik batang horizontal kontribusi fitur terhadap prediksi banjir"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Akurasi model LSTM (prediksi curah hujan-debit)</h2></div>
+    <div class="card">
+      <div class="metrics-grid" style="margin-bottom:1.25rem;">
+        <div class="metric-card">
+          <div class="metric-label">Akurasi validasi</div>
+          <div class="metric-value">91.4<span class="metric-unit">%</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">RMSE</div>
+          <div class="metric-value">0.087</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Epoch optimal</div>
+          <div class="metric-value">42</div>
+        </div>
+      </div>
+      <div class="legend-custom">
+        <span><span class="sw" style="background:#1d9e75"></span>Akurasi training</span>
+        <span style="color:#378add;"><span class="sw dash" style="color:#378add;"></span>Akurasi validasi</span>
+      </div>
+      <div class="chart-box">
+        <canvas id="lstmChart" role="img" aria-label="Kurva akurasi training dan validasi model LSTM selama 50 epoch"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Perbandingan DEM dan performa ensemble model</h2></div>
+    <div class="two-col">
+      <div class="card">
+        <p class="metric-label" style="margin-bottom:10px;">Akurasi terrain (RMSE elevasi, m)</p>
+        <div class="chart-box sm">
+          <canvas id="demChart" role="img" aria-label="Perbandingan RMSE elevasi FABDEM, SRTM, dan ASTER"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <p class="metric-label" style="margin-bottom:10px;">Metrik ensemble (XGBoost+U-Net+GNN)</p>
+        <div class="chart-box sm">
+          <canvas id="metricChart" role="img" aria-label="Metrik evaluasi model ensemble F1, AUC-ROC, CSI, IoU"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Tren curah hujan dan ambang peringatan</h2></div>
+    <div class="card">
+      <div class="chart-box">
+        <canvas id="rainChart" role="img" aria-label="Grafik curah hujan harian 14 hari terakhir dengan garis ambang siaga"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Komposisi tutupan lahan DAS Sambas</h2></div>
+    <div class="card">
+      <div class="donut-wrap">
+        <div class="chart-box sm">
+          <canvas id="landChart" role="img" aria-label="Diagram komposisi tutupan lahan DAS Sambas"></canvas>
+        </div>
+        <div class="donut-legend">
+          <div class="item"><span class="sw" style="background:#5dcaa5"></span>Hutan sekunder &mdash; 42%</div>
+          <div class="item"><span class="sw" style="background:#fac775"></span>Perkebunan sawit &mdash; 28%</div>
+          <div class="item"><span class="sw" style="background:#afa9ec"></span>Pertanian lahan kering &mdash; 18%</div>
+          <div class="item"><span class="sw" style="background:#f0997b"></span>Permukiman &mdash; 12%</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Data simulasi untuk keperluan demonstrasi. Proposal Disertasi S3 Teknik Elektro &mdash; Universitas Tanjungpura, 2026.<br>
+    Heri Priyanto &middot; Riset PINOV Untan 2026
+  </footer>
+
+</div>
+
+<script>
+const isDark = true;
+const gridColor = 'rgba(255,255,255,0.08)';
+const tickColor = '#9fb0c7';
+
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+new Chart(document.getElementById('shapChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Curah hujan 3 hari', 'Curah hujan lintas batas', 'TWI', 'Jarak ke sungai', 'Tutupan lahan', 'Slope', 'Soil moisture'],
+    datasets: [{ data: [24, 19, 16, 14, 13, 9, 5], backgroundColor: '#1d9e75', borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (c) => c.parsed.x + '%' } }
+    },
+    scales: {
+      x: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => v + '%' } },
+      y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 12 } } }
+    }
+  }
+});
+
+const epochs = Array.from({length: 50}, (_, i) => i + 1);
+const trainAcc = epochs.map(e => Math.min(0.95, 0.55 + 0.40 * (1 - Math.exp(-e / 14))));
+const valAcc = epochs.map(e => {
+  const base = Math.min(0.914, 0.52 + 0.394 * (1 - Math.exp(-e / 13)));
+  return e > 42 ? base - (e - 42) * 0.0015 : base;
+});
+
+new Chart(document.getElementById('lstmChart'), {
+  type: 'line',
+  data: {
+    labels: epochs,
+    datasets: [
+      { label: 'Training', data: trainAcc.map(v => +(v*100).toFixed(1)), borderColor: '#1d9e75', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 0, tension: 0.3 },
+      { label: 'Validasi', data: valAcc.map(v => +(v*100).toFixed(1)), borderColor: '#378add', backgroundColor: 'transparent', borderWidth: 2, borderDash: [5,4], pointRadius: 0, tension: 0.3 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { title: { display: true, text: 'Epoch', color: tickColor, font: { size: 12 } }, grid: { display: false }, ticks: { color: tickColor, maxTicksLimit: 10 } },
+      y: { min: 50, max: 100, title: { display: true, text: 'Akurasi (%)', color: tickColor, font: { size: 12 } }, grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => v + '%' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('demChart'), {
+  type: 'bar',
+  data: {
+    labels: ['FABDEM', 'SRTM', 'ASTER'],
+    datasets: [{ data: [2.1, 6.8, 8.3], backgroundColor: ['#1d9e75', '#5f5e5a', '#5f5e5a'], borderRadius: 4 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (c) => c.parsed.y + ' m' } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tickColor } },
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => v + 'm' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('metricChart'), {
+  type: 'bar',
+  data: {
+    labels: ['F1', 'AUC-ROC', 'CSI', 'IoU'],
+    datasets: [{ data: [0.88, 0.93, 0.81, 0.79], backgroundColor: '#378add', borderRadius: 4 }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tickColor } },
+      y: { min: 0, max: 1, grid: { color: gridColor }, ticks: { color: tickColor } }
+    }
+  }
+});
+
+const days = Array.from({length: 14}, (_, i) => 'H-' + (14 - i));
+const rain = [12, 18, 9, 25, 30, 15, 8, 22, 45, 38, 55, 62, 71, 68];
+
+new Chart(document.getElementById('rainChart'), {
+  type: 'line',
+  data: {
+    labels: days,
+    datasets: [
+      { label: 'Curah hujan harian', data: rain, borderColor: '#378add', backgroundColor: 'rgba(55,138,221,0.1)', fill: true, borderWidth: 2, pointRadius: 3, tension: 0.25 },
+      { label: 'Ambang siaga', data: days.map(() => 80), borderColor: '#d85a30', borderWidth: 1.5, borderDash: [6,4], pointRadius: 0 }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tickColor } },
+      y: { title: { display: true, text: 'mm/hari', color: tickColor, font: { size: 12 } }, grid: { color: gridColor }, ticks: { color: tickColor } }
+    }
+  }
+});
+
+new Chart(document.getElementById('landChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Hutan sekunder', 'Perkebunan sawit', 'Pertanian lahan kering', 'Permukiman'],
+    datasets: [{ data: [42, 28, 18, 12], backgroundColor: ['#5dcaa5', '#fac775', '#afa9ec', '#f0997b'], borderWidth: 0 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '62%' }
+});
+
+const zoneConfigs = [
+  [{cx:400, cy:150, rx:35, ry:30}, {cx:395, cy:300, rx:30, ry:35}],
+  [{cx:400, cy:150, rx:55, ry:45}, {cx:395, cy:300, rx:50, ry:55}, {cx:400, cy:380, rx:35, ry:30}],
+  [{cx:400, cy:150, rx:80, ry:65}, {cx:395, cy:300, rx:75, ry:80}, {cx:400, cy:380, rx:55, ry:45}],
+  [{cx:400, cy:150, rx:120, ry:95}, {cx:395, cy:300, rx:115, ry:120}, {cx:400, cy:380, rx:90, ry:70}, {cx:430, cy:330, rx:50, ry:40}]
+];
+const rpLabels = ['2 tahun', '5 tahun', '10 tahun', '25 tahun'];
+const zoneGroup = document.getElementById('floodZones');
+const slider = document.getElementById('rpSlider');
+const rpValueEl = document.getElementById('rpValue');
+
+function renderZones(idx) {
+  zoneGroup.innerHTML = '';
+  const zones = zoneConfigs[idx];
+  zones.forEach((z, i) => {
+    const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    ellipse.setAttribute('cx', z.cx);
+    ellipse.setAttribute('cy', z.cy);
+    ellipse.setAttribute('rx', z.rx);
+    ellipse.setAttribute('ry', z.ry);
+    ellipse.setAttribute('fill', i === zones.length - 1 && idx >= 2 ? '#f0997b' : '#f5c4b3');
+    ellipse.setAttribute('opacity', '0.55');
+    zoneGroup.appendChild(ellipse);
+  });
+  rpValueEl.textContent = rpLabels[idx];
+}
+
+renderZones(2);
+slider.addEventListener('input', (e) => renderZones(+e.target.value));
+</script>
+
+</body>
+</html>
